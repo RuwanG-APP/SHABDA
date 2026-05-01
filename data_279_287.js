@@ -98,12 +98,12 @@ const data_extra_279_287 = [
     { "word": "නෘපප්‍රිය", "meaning": "වටකේ, හිඳි, මඟුලුහුටු, අඹ, මහ ඉඳි", "category": "plant" },
     { "word": "නෘපප්‍රිය ඵල", "meaning": "වැටකොළු", "category": "plant" },
     { "word": "නෘපාංශුහු", "meaning": "මරිසුව, (මුරුංගා)වැල් මුරුංගා", "category": "plant" },
-    { "word": "නෙක්කන්ති", "meaning": "දේවදාර", "category": "plant", "scientific": "Cedrus deodra", "image": "images/__________devadara.jpg" },
-    { "word": "නෙට්ටි", "meaning": "නැටි", "category": "plant" },
-    { "word": "නෙබුල්", "meaning": "තිබුල් නම් ඔසු වර්ගය", "category": "plant" },
-    { "word": "නෙබුමිනාලි", "meaning": "වසතැල්ල", "category": "plant" },
+    { "word": "නෙක්කන්ති", "meaning": "දේවදාර", "category": "plant", "scientific": "Cedrus deodra", "image": "images/plant_1777638620597.jpg" },
+    { "word": "නෙට්ටි", "meaning": "නැටි", "category": "plant", "image": "images/plant_1777638630311.jpg" },
+    { "word": "නෙබුල්", "meaning": "තිබුල් නම් ඔසු වර්ගය", "category": "plant", "image": "images/plant_1777638638994.jpg" },
+    { "word": "නෙබුමිනාලි", "meaning": "වසතැල්ල", "category": "plant", "image": "images/plant_1777638648773.jpg" },
     { "word": "නෙත් සිලිල්", "meaning": "කඳුලු", "category": "treatment" },
-    { "word": "නෙත්‍රා", "meaning": "කොහොඹ, බුලත්", "category": "plant" },
+    { "word": "නෙත්‍රා", "meaning": "කොහොඹ, බුලත්", "category": "plant", "image": "images/plant_1777638658603.jpg" },
     { "word": "නේත්‍රෞෂධ", "meaning": "කටුකරඬු, වරා, පිත කරෝහිණී", "category": "plant" },
 
     // --- පිටුව 283 ---

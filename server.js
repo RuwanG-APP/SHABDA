@@ -137,67 +137,66 @@ const server = http.createServer((req, res) => {
                     const lines = content.split('\n');
                     let modified = false;
                     
-                    const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    for (let i = 0; i < lines.length; i++) {
-                        let wordRegex = new RegExp(`(['"]?word['"]?\\s*:\\s*['"])${escapeRegExp(originalWord)}(['"])`);
-                        if (lines[i].match(wordRegex)) {
+                const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                
+                for (let file of allDataFiles) {
+                    const filePath = path.join(DIR, file);
+                    let content = fs.readFileSync(filePath, 'utf8');
+                    
+                    const wordPattern = new RegExp(`(\\{[^{}]*word\\s*:\\s*['"]${escapeRegExp(originalWord)}['"][^{}]*\\})`, 's');
+                    
+                    if (content.match(wordPattern)) {
+                        content = content.replace(wordPattern, (match) => {
+                            let updated = match;
+                            
                             // Update word
-                            lines[i] = lines[i].replace(wordRegex, `$1${newWord}$2`);
+                            const wordRegex = /(['"]?word['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
+                            updated = updated.replace(wordRegex, `$1${JSON.stringify(newWord)}`);
                             
                             // Update meaning
-                            let meaningRegex = /(['"]?meaning['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
-                            if (lines[i].match(meaningRegex)) {
-                                lines[i] = lines[i].replace(meaningRegex, (match, p1) => {
-                                    return p1 + JSON.stringify(newMeaning);
-                                });
-                            }
+                            const meaningRegex = /(['"]?meaning['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/s;
+                            updated = updated.replace(meaningRegex, `$1${JSON.stringify(newMeaning)}`);
                             
                             // Update category
-                            let categoryRegex = /(['"]?category['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
-                            if (lines[i].match(categoryRegex)) {
-                                lines[i] = lines[i].replace(categoryRegex, (match, p1) => {
-                                    return p1 + JSON.stringify(newCategory);
-                                });
+                            const categoryRegex = /(['"]?category['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
+                            if (updated.match(categoryRegex)) {
+                                updated = updated.replace(categoryRegex, `$1${JSON.stringify(newCategory)}`);
                             } else {
-                                // If category didn't exist, inject it before the closing brace
-                                lines[i] = lines[i].replace(/\s*}\s*(,?)\s*$/, `, "category": ${JSON.stringify(newCategory)} }$1`);
+                                let lastBrace = updated.lastIndexOf('}');
+                                updated = updated.substring(0, lastBrace) + `, "category": ${JSON.stringify(newCategory)} ` + updated.substring(lastBrace);
                             }
                             
                             // Update scientific
-                            let scientificRegex = /(['"]?scientific['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
+                            const scientificRegex = /(['"]?scientific['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
                             if (newScientific !== undefined) {
-                                if (lines[i].match(scientificRegex)) {
-                                    lines[i] = lines[i].replace(scientificRegex, (match, p1) => {
-                                        return p1 + JSON.stringify(newScientific);
-                                    });
+                                if (updated.match(scientificRegex)) {
+                                    updated = updated.replace(scientificRegex, `$1${JSON.stringify(newScientific)}`);
                                 } else if (newScientific !== "") {
-                                    lines[i] = lines[i].replace(/\s*}\s*(,?)\s*$/, `, "scientific": ${JSON.stringify(newScientific)} }$1`);
+                                    let lastBrace = updated.lastIndexOf('}');
+                                    updated = updated.substring(0, lastBrace) + `, "scientific": ${JSON.stringify(newScientific)} ` + updated.substring(lastBrace);
                                 }
                             }
                             
                             // Update image
-                            let imageRegex = /(['"]?image['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
+                            const imageRegex = /(['"]?image['"]?\s*:\s*)(["'])(?:(?=(\\?))\3.)*?\2/;
                             if (newImage !== undefined) {
-                                if (lines[i].match(imageRegex)) {
-                                    lines[i] = lines[i].replace(imageRegex, (match, p1) => {
-                                        return p1 + JSON.stringify(newImage);
-                                    });
+                                if (updated.match(imageRegex)) {
+                                    updated = updated.replace(imageRegex, `$1${JSON.stringify(newImage)}`);
                                 } else if (newImage !== "") {
-                                    lines[i] = lines[i].replace(/\s*}\s*(,?)\s*$/, `, "image": ${JSON.stringify(newImage)} }$1`);
+                                    let lastBrace = updated.lastIndexOf('}');
+                                    updated = updated.substring(0, lastBrace) + `, "image": ${JSON.stringify(newImage)} ` + updated.substring(lastBrace);
                                 }
                             }
                             
-                            modified = true;
-                            found = true;
-                            break;
-                        }
-                    }
-                    
-                    if (modified) {
-                        fs.writeFileSync(filePath, lines.join('\n'), 'utf8');
+                            return updated;
+                        });
+                        
+                        fs.writeFileSync(filePath, content, 'utf8');
                         console.log(`[Admin Edit] Updated word "${originalWord}" in ${file}`);
-                        break; // Stop searching other files once found
+                        found = true;
+                        break;
                     }
+                }
                 }
                 
                 if (found) {
